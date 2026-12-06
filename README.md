@@ -1,58 +1,170 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FoodSave — Platform Penyelamatan Surplus Makanan Layak Konsumsi (SDG 2: Zero Hunger)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**FoodSave** adalah aplikasi web *full-stack* berbasis **Laravel 13** yang menjembatani pelaku usaha kuliner (restoran, toko roti, katering, dan hotel) yang memiliki surplus makanan layak konsumsi menjelang jam tutup operasional dengan panti asuhan maupun komunitas prasejahtera terverifikasi.
 
-## About Laravel
+* **Repositori GitHub:** `https://github.com/baedo23/tubes-kelompok1-2A.git`
+* **Kolaborator Dosen Pengampu:** `@rudyekoprasetya`
+* **Tech Stack:** PHP 8.x, Laravel 13, MySQL, Blade UI, Bootstrap 5.3
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Latar Belakang Masalah & Relevansi SDGs
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Setiap hari, jutaan porsi makanan layak konsumsi dari sektor kuliner terbuang menjadi limbah organik karena tidak habis terjual sebelum gerai tutup. Di sisi lain, panti asuhan dan rumah singgah membutuhkan pasokan pangan bergizi secara rutin dengan anggaran operasional yang terbatas.
 
-## Learning Laravel
+Aplikasi **FoodSave** berkontribusi langsung pada pencapaian **Sustainable Development Goals (SDGs)**:
+* **SDG 2: Zero Hunger (Target 2.1):** Menjamin akses pangan yang aman, bergizi, dan mencukupi bagi kelompok masyarakat rentan dan prasejahtera sepanjang tahun.
+* **SDG 12: Responsible Consumption and Production (Target 12.3):** Menekan timbulan limbah pangan (*food waste*) pada tingkat ritel dan layanan makanan perkotaan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Business Value & Dampak Terukur
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. **Efisiensi Biaya Operasional Mitra (*Waste Disposal Cost Reduction*):** Membantu restoran, toko roti, dan katering menekan biaya pengelolaan serta pengangkutan limbah makanan organik harian.
+2. **Kalkulasi Laporan Dampak CSR Otomatis:** Sistem menghitung secara *real-time* jumlah porsi makanan yang berhasil diselamatkan dan konversi total berat limbah pangan yang dicegah dalam satuan kilogram ($\text{kg}$):
 
-## Agentic Development
+$$\text{Total Limbah Terselamatkan (kg)} = \frac{\sum (\text{Porsi Tersalurkan} \times \text{Berat per Porsi dalam gram})}{1000}$$
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+3. **Transparansi & Akuntabilitas Distribusi:** Setiap lembaga penerima diverifikasi kapasitas warga binaannya agar penyaluran tepat sasaran, dilengkapi kode *pickup* unik (`FS-XXXXXX`) serta unggahan foto berita acara serah terima lapangan.
 
-```bash
-composer require laravel/boost --dev
+---
 
-php artisan boost:install
+## 3. Entity Relationship Diagram (ERD)
+
+Skema database FoodSave menggunakan tabel autentikasi Laravel (`users`) yang diperluas dengan kolom `role` (`admin`, `merchant`, `recipient`) dan `phone`, serta terhubung ke **5 tabel utama** yang dikelola oleh masing-masing anggota kelompok:
+
+```mermaid
+erDiagram
+    USERS ||--o| MERCHANTS : "memiliki profil mitra (1:1)"
+    USERS ||--o| RECIPIENTS : "memiliki profil penerima (1:1)"
+    MERCHANTS ||--o{ FOOD_SURPLUSES : "memposting katalog (1:N)"
+    FOOD_SURPLUSES ||--o{ CLAIMS : "diklaim dalam transaksi (1:N)"
+    RECIPIENTS ||--o{ CLAIMS : "mengajukan klaim kuota (1:N)"
+    CLAIMS ||--o| DISTRIBUTIONS : "diverifikasi penyalurannya (1:1)"
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string password
+        enum role "admin, merchant, recipient"
+        string phone
+    }
+
+    MERCHANTS {
+        bigint id PK
+        bigint user_id FK
+        string business_name
+        enum category "restoran, toko_roti, katering, hotel"
+        text address
+        boolean is_verified
+    }
+
+    RECIPIENTS {
+        bigint id PK
+        bigint user_id FK
+        string organization_name
+        enum organization_type "panti_asuhan, komunitas_sosial, rumah_singgah, dapur_umum"
+        int beneficiary_count
+        text address
+        boolean is_verified
+    }
+
+    FOOD_SURPLUSES {
+        bigint id PK
+        bigint merchant_id FK
+        string title
+        text description
+        int initial_portions
+        int remaining_portions
+        int weight_per_portion "dalam gram"
+        datetime expired_at
+    }
+
+    CLAIMS {
+        bigint id PK
+        bigint food_surplus_id FK
+        bigint recipient_id FK
+        int claimed_portions
+        string pickup_code UK
+        enum status "approved, picked_up, cancelled"
+    }
+
+    DISTRIBUTIONS {
+        bigint id PK
+        bigint claim_id FK
+        string courier_name
+        int portions_delivered
+        datetime distributed_at
+        string proof_photo
+        text notes
+        enum status "scheduled, delivered"
+    }
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## 4. Matriks Pembagian Tugas Tim & Git Workflow
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pengembangan proyek menerapkan standar percabangan Git (`main`, `develop`, dan `feature/*`). Setiap penggabungan kode dari cabang fitur ke `develop` dilakukan melalui *Pull Request* dan disetujui (*approved*) minimal oleh 1 anggota tim lain.
 
-## Code of Conduct
+| Peran | Nama Mahasiswa | NIM | Tabel Utama | Cabang Git | Ruang Lingkup Modul & Logika Bisnis |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Anggota 1** | Baedo Hadi Perwira Achmad | `2513020033` | `merchants` | `feature/merchants` | Manajemen profil mitra kuliner, fitur verifikasi mitra oleh Admin, dan kalkulasi metrik dampak CSR. |
+| **Anggota 2** | Ferandy Ega Putra Pratama | `2513020083` | `recipients` | `feature/recipients` | Manajemen profil lembaga penerima manfaat, kapasitas warga binaan, dan verifikasi kelayakan lembaga. |
+| **Anggota 3** | Fensa Dwi Agustina | `2513020022` | `food_surpluses` | `feature/food-surpluses` | Publikasi katalog surplus makanan, filter kategori mitra, dan validasi batas waktu layak konsumsi. |
+| **Anggota 4** | Devana Putri Yuanfatika | `2513020010` | `claims` | `feature/claims` | Transaksi klaim kuota porsi (*database transaction* & pengurangan stok otomatis) serta kode *pickup* unik. |
+| **Anggota 5** | Regita Azizah Nuraini | `2513020019` | `distributions` | `feature/distributions` | Berita acara serah terima lapangan, unggah foto bukti penyaluran, dan sinkronisasi status klaim selesai. |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 5. Panduan Instalasi Lokal
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. **Clone repositori proyek:**
+   ```bash
+   git clone https://github.com/baedo23/tubes-kelompok1-2A.git
+   cd tubes-kelompok1-2A
+   ```
+2. **Instal dependensi PHP via Composer:**
+   ```bash
+   composer install
+   ```
+3. **Konfigurasi file `.env` dan *application key*:**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Sesuaikan pengaturan database MySQL pada file `.env`:
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=foodsave
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+4. **Buat *symbolic link* untuk penyimpanan foto bukti penyaluran:**
+   ```bash
+   php artisan storage:link
+   ```
+5. **Jalankan migrasi database dan *seeder* data awal:**
+   ```bash
+   php artisan migrate:fresh --seed
+   ```
+6. **Jalankan server pengembangan lokal:**
+   ```bash
+   php artisan serve
+   ```
+   Akses aplikasi melalui peramban di alamat `http://127.0.0.1:8000/login`.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 6. Akun Demo Pengujian (Seeder)
+
+Seluruh akun bawaan menggunakan kata sandi: **`password`**
+
+| Peran Sistem | Email Login | Keterangan Akses |
+| :--- | :--- | :--- |
+| **Administrator** | `admin@foodsave.id` | Verifikasi mitra & lembaga penerima, monitoring seluruh transaksi & rekap dampak CSR nasional/platform. |
+| **Mitra Kuliner (`merchant`)** | `roti@foodsave.id` | Profil *Toko Roti Harum Manis*, unggah katalog surplus makanan, dan lihat laporan dampak CSR mitra. |
+| **Penerima Manfaat (`recipient`)** | `panti@foodsave.id` | Profil *Panti Asuhan Kasih Bunda*, klaim kuota makanan surplus, dan pantau kode *pickup*. |
